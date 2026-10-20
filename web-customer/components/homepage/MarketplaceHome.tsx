@@ -85,8 +85,8 @@ export function MarketplaceHome({
                   cards intentionally have no overlay, button, or destination link. */}
               <div className="relative aspect-[1280/895] overflow-hidden rounded-3xl border border-gold/25 bg-cream min-[700px]:aspect-auto min-[700px]:min-h-0">
                 <Image
-                  src="/promos/hero-side/mini-fan-deals.jpeg"
-                  alt="Mini fan deals"
+                  src="/promos/hero-side/scents-and-oils.jpeg"
+                  alt="Scents and oils, including scented candles, reed diffusers, and humidifiers"
                   fill
                   sizes="(min-width: 1280px) 310px, (min-width: 700px) 240px, 100vw"
                   className="object-cover"
@@ -95,8 +95,8 @@ export function MarketplaceHome({
 
               <div className="relative aspect-[1280/895] overflow-hidden rounded-3xl bg-primary min-[700px]:aspect-auto min-[700px]:min-h-0">
                 <Image
-                  src="/promos/hero-side/air-fryer-deals.jpeg"
-                  alt="Air fryer deals"
+                  src="/promos/hero-side/household-essentials.jpeg"
+                  alt="Household essentials and quality products for a better everyday"
                   fill
                   sizes="(min-width: 1280px) 310px, (min-width: 700px) 240px, 100vw"
                   className="object-cover"

@@ -1,6 +1,8 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Pagination, Autoplay, EffectFade } from "swiper/modules";
 import type { HeroSlide } from "@/products/getHomepageData";
@@ -9,9 +11,7 @@ import "swiper/css";
 import "swiper/css/pagination";
 import "swiper/css/effect-fade";
 
-// Temporary campaign images. The previous carousel configuration is commented
-// out below for easy restoration.
-const temporarySlides: HeroSlide[] = [
+const campaignSlides: HeroSlide[] = [
   {
     id: "five-years-of-grace",
     title: "Five years of grace",
@@ -22,15 +22,29 @@ const temporarySlides: HeroSlide[] = [
     title: "Cook more, worry less",
     image_url: "/promos/hero/cook-more-worry-less.jpeg",
   },
-  {
+  /* {
     id: "website-launch",
     title: "Elshalomstores website launch",
     image_url: "/promos/hero/website-launch.jpeg",
+  }, */
+];
+
+// Keep the earlier gift image and remove the two previous slides shown in the
+// latest review (the lifestyle and clothing-store images).
+const giftSlide: HeroSlide[] = [
+  {
+    id: "gift-worthy",
+    title: "Gift-worthy finds for every kind of moment.",
+    subtitle: "Thoughtful picks that feel special, useful, and easy to love.",
+    image_url: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=85&w=1600&auto=format&fit=crop",
+    link: "/shop?category=gifts",
+    badge: "Made for giving",
+    cta_text: "Shop gifts",
   },
 ];
 
-/* Previous carousel content — kept here for easy restoration.
-const fallbackSlides: HeroSlide[] = [
+/* Removed previous hero images — kept for easy restoration.
+const removedPreviousHeroSlides: HeroSlide[] = [
   {
     id: "elshalom-edit",
     title: "Good things, chosen for real life.",
@@ -49,20 +63,13 @@ const fallbackSlides: HeroSlide[] = [
     badge: "For home and beyond",
     cta_text: "Discover home finds",
   },
-  {
-    id: "gift-worthy",
-    title: "Gift-worthy finds for every kind of moment.",
-    subtitle: "Thoughtful picks that feel special, useful, and easy to love.",
-    image_url: "https://images.unsplash.com/photo-1549465220-1a8b9238cd48?q=85&w=1600&auto=format&fit=crop",
-    link: "/shop?category=gifts",
-    badge: "Made for giving",
-    cta_text: "Shop gifts",
-  },
 ];
 */
 
+const heroSlides = [...campaignSlides, ...giftSlide];
+
 export const HeroSliderClient = () => {
-  const slides = temporarySlides;
+  const slides = heroSlides;
   const hasMultipleSlides = slides.length > 1;
 
   return (
@@ -87,7 +94,31 @@ export const HeroSliderClient = () => {
                 className="object-cover"
                 sizes="(max-width: 1024px) 100vw, 58vw"
               />
-              {/* The campaign artwork already contains its own messaging. */}
+              {slide.id === "gift-worthy" && (
+                <>
+                  <div className="absolute inset-0 bg-gradient-to-r from-cream via-cream/90 to-transparent" />
+                  <div className="absolute inset-y-0 left-0 z-10 flex w-[62%] flex-col justify-center px-5 py-8 text-text-primary sm:px-10 min-[700px]:w-[55%] min-[700px]:px-12">
+                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-primary sm:text-xs">
+                      ✨ My first choice
+                    </p>
+                    <h1 className="mt-3 text-2xl font-black leading-[0.95] tracking-[-0.04em] sm:text-4xl min-[700px]:text-3xl xl:text-5xl">
+                      ELEVATE EVERYDAY LIVING
+                    </h1>
+                    <p className="mt-3 max-w-md text-xs leading-5 text-text-secondary sm:text-sm sm:leading-6">
+                      Beautiful finds for your home, kitchen &amp; every special moment.
+                    </p>
+                    <Link
+                      href="/shop"
+                      className="mt-5 inline-flex h-10 w-fit items-center gap-2 rounded-xl bg-primary px-4 text-[10px] font-black uppercase tracking-[0.14em] text-white transition hover:bg-primary/90 sm:h-11 sm:px-5"
+                    >
+                      Shop Now <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                    <p className="mt-4 text-[8px] font-bold uppercase tracking-[0.12em] text-text-secondary sm:text-[10px]">
+                      Kitchen • Home Essentials • Gifts • Scents &amp; Oils
+                    </p>
+                  </div>
+                </>
+              )}
             </div>
           </SwiperSlide>
         ))}
