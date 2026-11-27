@@ -49,13 +49,15 @@ export default async function ShopPage({
   const matchingCategoryNames = categories
     .filter((category) => category.name.toLowerCase().includes(query))
     .map((category) => category.name.toLowerCase());
+  const searchWords = query.split(/\s+/).filter(Boolean);
   const searchedProducts = query
     ? products.filter((product) => {
         const name = product.name.toLowerCase();
         const category = (product.category || "").toLowerCase();
+        const description = (product.description || "").toLowerCase();
+        const searchableText = `${name} ${description} ${category}`;
         return (
-          name.includes(query) ||
-          category.includes(query) ||
+          searchWords.every((word) => searchableText.includes(word)) ||
           matchingCategoryNames.some(
             (categoryName) =>
               category.includes(categoryName) || categoryName.includes(category)

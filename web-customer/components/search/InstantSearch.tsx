@@ -15,6 +15,7 @@ import {
 type SearchProduct = {
   id: string;
   name: string;
+  description: string | null;
   category: string | null;
   image: string | null;
   price: number;
@@ -117,9 +118,10 @@ export function InstantSearch({
 
     const productResults: SearchResult[] = products
       .filter(
-        (product) =>
-          product.name.toLowerCase().includes(normalizedQuery) ||
-          (product.category || "").toLowerCase().includes(normalizedQuery)
+        (product) => {
+          const haystack = `${product.name} ${product.description || ""} ${product.category || ""}`.toLowerCase();
+          return normalizedQuery.split(/\s+/).every((word) => haystack.includes(word));
+        }
       )
       .slice(0, 5)
       .map((product) => ({

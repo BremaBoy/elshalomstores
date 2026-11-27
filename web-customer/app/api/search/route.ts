@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-import { createAdminClient } from "@/lib/supabase-admin";
+import { createServer } from "@/lib/supabase-server";
 
 export const dynamic = "force-dynamic";
 
@@ -11,11 +11,14 @@ function asText(value: unknown) {
 export async function GET(request: Request) {
   try {
     const query = new URL(request.url).searchParams.get("q")?.trim().toLowerCase() || "";
-    const supabase = createAdminClient();
+    // Catalogue data is publicly readable by the storefront. Use the same
+    // public Supabase connection as the shop instead of requiring a private
+    // service-role key just to provide search suggestions.
+    const supabase = createServer();
     const [{ data: products, error: productError }, { data: categories, error: categoryError }] = await Promise.all([
       supabase
         .from("products")
-        .select("id, name, category, image, price, discount_price, created_at")
+        .select("id, name, description, category, image, price, discount_price, created_at")
         .eq("status", "active")
         .order("created_at", { ascending: false })
         .limit(300),
@@ -32,7 +35,9 @@ export async function GET(request: Request) {
     const words = query.split(/\s+/).filter(Boolean);
     const matchingProducts = query
       ? (products || []).filter((product) => {
-          const haystack = `${asText(product.name)} ${asText(product.category)}`.toLowerCase();
+          // Product descriptions often contain the details shoppers search for
+          // (for example, "24k"), so include them alongside the name and category.
+          const haystack = `${asText(product.name)} ${asText(product.description)} ${asText(product.category)}`.toLowerCase();
           return words.every((word) => haystack.includes(word));
         })
       : [];
