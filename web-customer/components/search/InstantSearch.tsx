@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabase";
 import {
   ArrowRight,
   FolderSearch,
@@ -79,8 +80,25 @@ export function InstantSearch({
         setCategories(payload.data?.categories || []);
       } catch (error) {
         if ((error as Error).name !== "AbortError") {
-          setProducts([]);
-          setCategories([]);
+          // Keep instant search useful if a deployment does not expose the
+          // server route. These are the same public catalogue tables the shop
+          // page reads from, so this safely restores product previews.
+          const [{ data: fallbackProducts, error: productError }, { data: fallbackCategories, error: categoryError }] = await Promise.all([
+            supabase
+              .from("products")
+              .select("id, name, description, category, image, price, discount_price")
+              .eq("status", "active")
+              .order("created_at", { ascending: false })
+              .limit(300),
+            supabase
+              .from("categories")
+              .select("id, name, slug, icon")
+              .order("name", { ascending: true })
+              .limit(100),
+          ]);
+
+          if (!productError) setProducts((fallbackProducts || []) as SearchProduct[]);
+          if (!categoryError) setCategories((fallbackCategories || []) as SearchCategory[]);
         }
       } finally {
         if (!controller.signal.aborted) setLoading(false);
